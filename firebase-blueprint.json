@@ -1,0 +1,763 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public high score entry synced by a verified player for a specific game mode.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player who owns this score record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Display name chosen by the player in Worm Arena.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "mode": {
+          "type": "string",
+          "description": "Game mode for this score entry.",
+          "enum": ["battle", "single", "ranked_battle", "ranked_single"]
+        },
+        "score": {
+          "type": "number",
+          "description": "Highest verified score achieved by the player in this mode."
+        },
+        "length": {
+          "type": "number",
+          "description": "Worm segment length achieved during the best run."
+        },
+        "level": {
+          "type": "number",
+          "description": "Level reached during the best run."
+        },
+        "kills": {
+          "type": "number",
+          "description": "Eliminations achieved during the best run."
+        },
+        "skinId": {
+          "type": "string",
+          "description": "Worm skin identifier used in the best run.",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this leaderboard entry was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this leaderboard entry was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "playerName",
+        "mode",
+        "score",
+        "length",
+        "level",
+        "kills",
+        "skinId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerRank": {
+      "title": "PlayerRank",
+      "description": "Global competitive rank points and tier progression for a verified player.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Display name of the player.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "rp": {
+          "type": "number",
+          "description": "Cumulative Rank Points (RP) determining player tier."
+        },
+        "playerExp": {
+          "type": "number",
+          "description": "Cumulative account EXP determining persistent player level."
+        },
+        "bestScore": {
+          "type": "number",
+          "description": "Player best score across arena sessions."
+        },
+        "totalKills": {
+          "type": "number",
+          "description": "Total eliminations accumulated across sessions."
+        },
+        "totalGames": {
+          "type": "number",
+          "description": "Total completed matches."
+        },
+        "highestLevel": {
+          "type": "number",
+          "description": "Highest level reached."
+        },
+        "skinId": {
+          "type": "string",
+          "description": "Equipped worm skin identifier.",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when rank profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when rank profile was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "playerName",
+        "rp",
+        "bestScore",
+        "totalKills",
+        "totalGames",
+        "highestLevel",
+        "skinId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WormMarketStock": {
+      "title": "WormMarketStock",
+      "description": "Global dynamic market listing for elite tradable worm skins.",
+      "type": "object",
+      "properties": {
+        "ticker": {
+          "type": "string",
+          "description": "Stock ticker symbol for the worm skin.",
+          "minLength": 2,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "skinId": {
+          "type": "string",
+          "description": "Worm skin identifier listed on the global market.",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "basePrice": {
+          "type": "number",
+          "description": "Reference base price in coins."
+        },
+        "currentPrice": {
+          "type": "number",
+          "description": "Live global trading price in coins."
+        },
+        "prevPrice": {
+          "type": "number",
+          "description": "Previous price before the latest trade."
+        },
+        "dayHigh": {
+          "type": "number",
+          "description": "Highest global price recorded."
+        },
+        "dayLow": {
+          "type": "number",
+          "description": "Lowest global price recorded."
+        },
+        "totalShares": {
+          "type": "number",
+          "description": "Net shares currently held globally."
+        },
+        "volume": {
+          "type": "number",
+          "description": "Cumulative global trade volume."
+        },
+        "priceHistory": {
+          "type": "array",
+          "description": "Recent global price snapshots (up to 12 points)."
+        },
+        "lastTraderUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the last trader.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lastTraderName": {
+          "type": "string",
+          "description": "Display name of the last trader.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "lastAction": {
+          "type": "string",
+          "description": "Latest market action.",
+          "enum": ["init", "buy", "sell"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when market stock was listed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest market update."
+        }
+      },
+      "required": [
+        "ticker",
+        "skinId",
+        "basePrice",
+        "currentPrice",
+        "prevPrice",
+        "dayHigh",
+        "dayLow",
+        "totalShares",
+        "volume",
+        "priceHistory",
+        "lastTraderUid",
+        "lastTraderName",
+        "lastAction",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WormMarketTrade": {
+      "title": "WormMarketTrade",
+      "description": "Immutable public ledger entry recording a global buy or sell trade on the worm stock market.",
+      "type": "object",
+      "properties": {
+        "ticker": {
+          "type": "string",
+          "description": "Stock ticker traded.",
+          "minLength": 2,
+          "maxLength": 8,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "skinId": {
+          "type": "string",
+          "description": "Worm skin identifier traded.",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "description": "Trade action type.",
+          "enum": ["buy", "sell"]
+        },
+        "shares": {
+          "type": "number",
+          "description": "Number of lots traded."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Executed price per lot in coins."
+        },
+        "totalCoins": {
+          "type": "number",
+          "description": "Gross transaction value in coins."
+        },
+        "feeCoins": {
+          "type": "number",
+          "description": "10% exchange fee deducted on sell trades (0 on buy)."
+        },
+        "netCoins": {
+          "type": "number",
+          "description": "Net coins paid or received after exchange fee."
+        },
+        "nextPrice": {
+          "type": "number",
+          "description": "Global stock price immediately after this trade."
+        },
+        "traderUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the trader.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "traderName": {
+          "type": "string",
+          "description": "Public display name of the trader.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the trade occurred."
+        }
+      },
+      "required": [
+        "ticker",
+        "skinId",
+        "action",
+        "shares",
+        "unitPrice",
+        "totalCoins",
+        "feeCoins",
+        "netCoins",
+        "nextPrice",
+        "traderUid",
+        "traderName",
+        "createdAt"
+      ]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Admin-managed live economy rates, fees, feature switches, and global announcement.",
+      "type": "object",
+      "properties": {
+        "rankedCoinRatePct": {
+          "type": "number",
+          "description": "Percentage of normal coin yield earned in Ranked modes (default 0.5)."
+        },
+        "rankedKillCoinRatePct": {
+          "type": "number",
+          "description": "Percentage bonus coin rate on eliminations in Ranked Battle Royale AI (default 0.2)."
+        },
+        "rankedRpBonusPct": {
+          "type": "number",
+          "description": "Extra RP bonus percentage in Ranked modes (default 45)."
+        },
+        "stockSellFeePct": {
+          "type": "number",
+          "description": "Exchange fee percentage charged on selling worm stocks (default 10)."
+        },
+        "withdrawFeePct": {
+          "type": "number",
+          "description": "Withdrawal fee percentage charged on coin cashouts (default 10)."
+        },
+        "withdrawMinCoins": {
+          "type": "number",
+          "description": "Minimum coin amount required for withdrawal (default 500)."
+        },
+        "withdrawCoinToIdr": {
+          "type": "number",
+          "description": "IDR conversion rate per coin for withdrawals (default 10)."
+        },
+        "topUpEnabled": {
+          "type": "boolean",
+          "description": "Whether Top Up Coin menu is active."
+        },
+        "withdrawEnabled": {
+          "type": "boolean",
+          "description": "Whether Withdraw Coin menu is active."
+        },
+        "marketEnabled": {
+          "type": "boolean",
+          "description": "Whether Worm Stock Market trading is active."
+        },
+        "rankedModesEnabled": {
+          "type": "boolean",
+          "description": "Whether Ranked game modes are active."
+        },
+        "luckySpinEnabled": {
+          "type": "boolean",
+          "description": "Whether Lucky Spin is active."
+        },
+        "luckySpinCostCoins": {
+          "type": "number",
+          "description": "Coin cost per Lucky Spin configured by Admin (default 100)."
+        },
+        "betSpinOdds": {
+          "type": "object",
+          "$ref": "#/entities/BetSpinOddsMap",
+          "description": "Admin-configured win percentage weights (0..100) for Spin 2 prize tiers (25, 50, 200, 300, 400, 500, 1000)."
+        },
+        "topUpPackages": {
+          "type": "object",
+          "$ref": "#/entities/TopUpPackagesMap",
+          "description": "Admin-configured baseCoins, bonusCoins, and priceIdr for the 5 Top Up packages."
+        },
+        "topUpQrisLabel": {
+          "type": "string",
+          "description": "QRIS merchant or recipient label sent by Admin to players.",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "topUpQrisImage": {
+          "type": "string",
+          "description": "Validated HTTPS image URL or base64 data URI of the Admin QRIS sent for Top Up.",
+          "minLength": 0,
+          "maxLength": 45000
+        },
+        "topUpQrisNote": {
+          "type": "string",
+          "description": "Payment instruction note for QRIS Top Up set by Admin.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "announcement": {
+          "type": "string",
+          "description": "Optional public announcement banner set by Admin.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "UID of the verified admin who last updated settings.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were last updated."
+        }
+      },
+      "required": [
+        "rankedCoinRatePct",
+        "rankedKillCoinRatePct",
+        "rankedRpBonusPct",
+        "stockSellFeePct",
+        "withdrawFeePct",
+        "withdrawMinCoins",
+        "withdrawCoinToIdr",
+        "topUpEnabled",
+        "withdrawEnabled",
+        "marketEnabled",
+        "rankedModesEnabled",
+        "luckySpinEnabled",
+        "luckySpinCostCoins",
+        "betSpinOdds",
+        "topUpPackages",
+        "topUpQrisLabel",
+        "topUpQrisImage",
+        "topUpQrisNote",
+        "announcement",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "TopUpPackageConfig": {
+      "title": "TopUpPackageConfig",
+      "description": "Admin-controlled pricing and coin amounts for a single Top Up package.",
+      "type": "object",
+      "properties": {
+        "baseCoins": {
+          "type": "number",
+          "description": "Base coin amount granted by the package (10..1000000)."
+        },
+        "bonusCoins": {
+          "type": "number",
+          "description": "Bonus coin amount granted by the package (0..500000)."
+        },
+        "priceIdr": {
+          "type": "number",
+          "description": "Package price in IDR configured by Admin (1000..50000000)."
+        }
+      },
+      "required": ["baseCoins", "bonusCoins", "priceIdr"]
+    },
+    "TopUpPackagesMap": {
+      "title": "TopUpPackagesMap",
+      "description": "Map of the 5 Top Up package IDs to their Admin-managed pricing configs.",
+      "type": "object",
+      "properties": {
+        "pack-starter": {
+          "type": "object",
+          "$ref": "#/entities/TopUpPackageConfig",
+          "description": "Pricing configuration for Paket Pemula."
+        },
+        "pack-arena": {
+          "type": "object",
+          "$ref": "#/entities/TopUpPackageConfig",
+          "description": "Pricing configuration for Paket Arena."
+        },
+        "pack-trader": {
+          "type": "object",
+          "$ref": "#/entities/TopUpPackageConfig",
+          "description": "Pricing configuration for Paket Trader."
+        },
+        "pack-investor": {
+          "type": "object",
+          "$ref": "#/entities/TopUpPackageConfig",
+          "description": "Pricing configuration for Paket Investor."
+        },
+        "pack-sultan": {
+          "type": "object",
+          "$ref": "#/entities/TopUpPackageConfig",
+          "description": "Pricing configuration for Paket Imperator."
+        }
+      },
+      "required": [
+        "pack-starter",
+        "pack-arena",
+        "pack-trader",
+        "pack-investor",
+        "pack-sultan"
+      ]
+    },
+    "BetSpinOddsMap": {
+      "title": "BetSpinOddsMap",
+      "description": "Admin-configured win percentage weights (0..100) for Spin ke-2 prize tiers.",
+      "type": "object",
+      "properties": {
+        "p25": {
+          "type": "number",
+          "description": "Win percentage weight for 25-coin tier (0..100)."
+        },
+        "p50": {
+          "type": "number",
+          "description": "Win percentage weight for 50-coin tier (0..100)."
+        },
+        "p200": {
+          "type": "number",
+          "description": "Win percentage weight for 200-coin tier (0..100)."
+        },
+        "p300": {
+          "type": "number",
+          "description": "Win percentage weight for 300-coin tier (0..100)."
+        },
+        "p400": {
+          "type": "number",
+          "description": "Win percentage weight for 400-coin tier (0..100)."
+        },
+        "p500": {
+          "type": "number",
+          "description": "Win percentage weight for 500-coin tier (0..100)."
+        },
+        "p1000": {
+          "type": "number",
+          "description": "Win percentage weight for 1000-coin jackpot tier (0..100)."
+        }
+      },
+      "required": ["p25", "p50", "p200", "p300", "p400", "p500", "p1000"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized admin role document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned admin role.",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "LobbyChatMessage": {
+      "title": "LobbyChatMessage",
+      "description": "Real-time global lobby chat message sent by a verified player waiting to start a match.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the sender.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Display name of the sender.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "avatarId": {
+          "type": "string",
+          "description": "Profile avatar emblem identifier of the sender.",
+          "enum": ["worm", "crown", "bolt", "sword", "diamond", "rocket"]
+        },
+        "skinId": {
+          "type": "string",
+          "description": "Active worm skin identifier of the sender.",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "rankTitle": {
+          "type": "string",
+          "description": "Current competitive rank title of the sender.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "playerLevel": {
+          "type": "number",
+          "description": "Current persistent player level of the sender."
+        },
+        "text": {
+          "type": "string",
+          "description": "Chat message content.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was sent."
+        }
+      },
+      "required": [
+        "userId",
+        "playerName",
+        "avatarId",
+        "skinId",
+        "rankTitle",
+        "playerLevel",
+        "text",
+        "createdAt"
+      ]
+    },
+    "LuckySpinWinner": {
+      "title": "LuckySpinWinner",
+      "description": "Public showcase record of notable and weekly grand Lucky Spin prizes won by players.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the winning player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Display name of the winning player.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "avatarId": {
+          "type": "string",
+          "description": "Profile avatar emblem identifier of the winner.",
+          "enum": ["worm", "crown", "bolt", "sword", "diamond", "rocket"]
+        },
+        "skinId": {
+          "type": "string",
+          "description": "Worm skin identifier displayed for the winner.",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "rewardType": {
+          "type": "string",
+          "description": "Category of notable spin reward.",
+          "enum": ["grand_skin", "exclusive_skin", "grand_coins", "jackpot_coins"]
+        },
+        "rewardTitle": {
+          "type": "string",
+          "description": "Human-readable prize label shown to other players.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "rewardCoins": {
+          "type": "number",
+          "description": "Bonus coins won from the spin (0 if skin-only)."
+        },
+        "wonSkinId": {
+          "type": "string",
+          "description": "Unlocked exclusive skin ID (empty if coins-only).",
+          "minLength": 0,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9\\-]*$"
+        },
+        "isWeeklyGrand": {
+          "type": "boolean",
+          "description": "True if this win came from the once-per-week Grand Spin prize."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the prize was won."
+        }
+      },
+      "required": [
+        "userId",
+        "playerName",
+        "avatarId",
+        "skinId",
+        "rewardType",
+        "rewardTitle",
+        "rewardCoins",
+        "wonSkinId",
+        "isWeeklyGrand",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public global leaderboard scores indexed per user and game mode."
+    },
+    "/player_ranks/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerRank"
+      },
+      "description": "Public global competitive rank points and tier records per player."
+    },
+    "/worm_market/{ticker}": {
+      "schema": {
+        "$ref": "#/entities/WormMarketStock"
+      },
+      "description": "Public global stock-style market prices and volume for elite worm skins."
+    },
+    "/worm_market_trades/{tradeId}": {
+      "schema": {
+        "$ref": "#/entities/WormMarketTrade"
+      },
+      "description": "Public immutable global feed of worm stock buy and sell trades."
+    },
+    "/app_settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/AppSettings"
+      },
+      "description": "Publicly readable admin-managed live economy rates, spin price, fees, and feature flags (document 'global')."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Trusted admin role assignment documents."
+    },
+    "/lobby_chat/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/LobbyChatMessage"
+      },
+      "description": "Public real-time global lobby chat messages for players waiting in the lobby."
+    },
+    "/lucky_spin_winners/{winnerId}": {
+      "schema": {
+        "$ref": "#/entities/LuckySpinWinner"
+      },
+      "description": "Public real-time feed of notable and weekly grand Lucky Spin prizes won by players."
+    }
+  }
+}

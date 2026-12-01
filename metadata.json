@@ -1,0 +1,8 @@
+{
+  "name": "WORM ARENA – Ultimate Snake Battle",
+  "description": "Game arena cacing modern real-time dengan mode Single Player, Battle AI, kustomisasi skin, kontrol joystick virtual & mouse, serta sistem level dan leaderboard lokal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

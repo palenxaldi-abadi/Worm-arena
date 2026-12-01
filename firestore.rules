@@ -1,0 +1,879 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'aaldi907943@gmail.com'
+        || request.auth.token.email == 'palenxaldi@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'userId',
+          'playerName',
+          'mode',
+          'score',
+          'length',
+          'level',
+          'kills',
+          'skinId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'playerName',
+          'mode',
+          'score',
+          'length',
+          'level',
+          'kills',
+          'skinId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.playerName is string
+        && data.playerName.size() >= 1
+        && data.playerName.size() <= 16
+        && data.mode is string
+        && data.mode.size() >= 6
+        && data.mode.size() <= 16
+        && (
+          data.mode == 'battle'
+          || data.mode == 'single'
+          || data.mode == 'ranked_battle'
+          || data.mode == 'ranked_single'
+        )
+        && data.score is number
+        && data.score > 0
+        && data.score <= 10000000
+        && data.length is number
+        && data.length >= 14
+        && data.length <= 1000
+        && data.level is number
+        && data.level >= 1
+        && data.level <= 500
+        && data.kills is number
+        && data.kills >= 0
+        && data.kills <= 10000
+        && data.skinId is string
+        && data.skinId.size() >= 1
+        && data.skinId.size() <= 40
+        && data.skinId.matches('^[a-z0-9\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlayerRank(data) {
+      return data.keys().hasAll([
+          'userId',
+          'playerName',
+          'rp',
+          'bestScore',
+          'totalKills',
+          'totalGames',
+          'highestLevel',
+          'skinId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'playerName',
+          'rp',
+          'playerExp',
+          'bestScore',
+          'totalKills',
+          'totalGames',
+          'highestLevel',
+          'skinId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.playerName is string
+        && data.playerName.size() >= 1
+        && data.playerName.size() <= 16
+        && data.rp is number
+        && data.rp >= 0
+        && data.rp <= 50000000
+        && (!('playerExp' in data) || (data.playerExp is number && data.playerExp >= 0 && data.playerExp <= 100000000))
+        && data.bestScore is number
+        && data.bestScore >= 0
+        && data.bestScore <= 10000000
+        && data.totalKills is number
+        && data.totalKills >= 0
+        && data.totalKills <= 1000000
+        && data.totalGames is number
+        && data.totalGames >= 0
+        && data.totalGames <= 100000
+        && data.highestLevel is number
+        && data.highestLevel >= 1
+        && data.highestLevel <= 500
+        && data.skinId is string
+        && data.skinId.size() >= 1
+        && data.skinId.size() <= 40
+        && data.skinId.matches('^[a-z0-9\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWormMarketStock(data) {
+      return data.keys().hasAll([
+          'ticker',
+          'skinId',
+          'basePrice',
+          'currentPrice',
+          'prevPrice',
+          'dayHigh',
+          'dayLow',
+          'totalShares',
+          'volume',
+          'priceHistory',
+          'lastTraderUid',
+          'lastTraderName',
+          'lastAction',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ticker',
+          'skinId',
+          'basePrice',
+          'currentPrice',
+          'prevPrice',
+          'dayHigh',
+          'dayLow',
+          'totalShares',
+          'volume',
+          'priceHistory',
+          'lastTraderUid',
+          'lastTraderName',
+          'lastAction',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ticker is string
+        && data.ticker.size() >= 2
+        && data.ticker.size() <= 8
+        && data.ticker.matches('^[A-Z0-9]+$')
+        && data.skinId is string
+        && data.skinId.size() >= 1
+        && data.skinId.size() <= 40
+        && data.skinId.matches('^[a-z0-9\\-]+$')
+        && data.basePrice is number
+        && data.basePrice >= 500
+        && data.basePrice <= 100000
+        && data.currentPrice is number
+        && data.currentPrice >= 100
+        && data.currentPrice <= 500000
+        && data.prevPrice is number
+        && data.prevPrice >= 100
+        && data.prevPrice <= 500000
+        && data.dayHigh is number
+        && data.dayHigh >= data.currentPrice
+        && data.dayHigh <= 500000
+        && data.dayLow is number
+        && data.dayLow >= 100
+        && data.dayLow <= data.currentPrice
+        && data.totalShares is number
+        && data.totalShares >= 0
+        && data.totalShares <= 100000000
+        && data.volume is number
+        && data.volume >= 0
+        && data.volume <= 1000000000
+        && data.priceHistory is list
+        && data.priceHistory.size() >= 1
+        && data.priceHistory.size() <= 12
+        && data.priceHistory[0] is number
+        && data.lastTraderUid is string
+        && data.lastTraderUid.size() >= 1
+        && data.lastTraderUid.size() <= 128
+        && data.lastTraderUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.lastTraderUid == request.auth.uid
+        && data.lastTraderName is string
+        && data.lastTraderName.size() >= 1
+        && data.lastTraderName.size() <= 16
+        && data.lastAction is string
+        && data.lastAction.size() >= 3
+        && data.lastAction.size() <= 4
+        && (data.lastAction == 'init' || data.lastAction == 'buy' || data.lastAction == 'sell')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWormMarketTrade(data) {
+      return data.keys().hasAll([
+          'ticker',
+          'skinId',
+          'action',
+          'shares',
+          'unitPrice',
+          'totalCoins',
+          'feeCoins',
+          'netCoins',
+          'nextPrice',
+          'traderUid',
+          'traderName',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ticker',
+          'skinId',
+          'action',
+          'shares',
+          'unitPrice',
+          'totalCoins',
+          'feeCoins',
+          'netCoins',
+          'nextPrice',
+          'traderUid',
+          'traderName',
+          'createdAt'
+        ])
+        && data.ticker is string
+        && data.ticker.size() >= 2
+        && data.ticker.size() <= 8
+        && data.ticker.matches('^[A-Z0-9]+$')
+        && data.skinId is string
+        && data.skinId.size() >= 1
+        && data.skinId.size() <= 40
+        && data.skinId.matches('^[a-z0-9\\-]+$')
+        && data.action is string
+        && (data.action == 'buy' || data.action == 'sell')
+        && data.shares is number
+        && data.shares >= 1
+        && data.shares <= 1000
+        && data.unitPrice is number
+        && data.unitPrice >= 100
+        && data.unitPrice <= 500000
+        && data.totalCoins is number
+        && data.totalCoins >= 100
+        && data.totalCoins <= 500000000
+        && data.feeCoins is number
+        && data.feeCoins >= 0
+        && data.feeCoins <= 100000000
+        && data.netCoins is number
+        && data.netCoins >= 1
+        && data.netCoins <= 500000000
+        && data.nextPrice is number
+        && data.nextPrice >= 100
+        && data.nextPrice <= 500000
+        && data.traderUid is string
+        && data.traderUid.size() >= 1
+        && data.traderUid.size() <= 128
+        && data.traderUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.traderUid == request.auth.uid
+        && data.traderName is string
+        && data.traderName.size() >= 1
+        && data.traderName.size() <= 16
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTopUpPackageConfig(pkg) {
+      return pkg is map
+        && pkg.keys().hasAll(['baseCoins', 'bonusCoins', 'priceIdr'])
+        && pkg.keys().hasOnly(['baseCoins', 'bonusCoins', 'priceIdr'])
+        && pkg.baseCoins is number
+        && pkg.baseCoins >= 10
+        && pkg.baseCoins <= 1000000
+        && pkg.bonusCoins is number
+        && pkg.bonusCoins >= 0
+        && pkg.bonusCoins <= 500000
+        && pkg.priceIdr is number
+        && pkg.priceIdr >= 1000
+        && pkg.priceIdr <= 50000000;
+    }
+
+    function isValidTopUpPackagesMap(pkgs) {
+      return pkgs is map
+        && pkgs.keys().hasAll([
+          'pack-starter',
+          'pack-arena',
+          'pack-trader',
+          'pack-investor',
+          'pack-sultan'
+        ])
+        && pkgs.keys().hasOnly([
+          'pack-starter',
+          'pack-arena',
+          'pack-trader',
+          'pack-investor',
+          'pack-sultan'
+        ])
+        && isValidTopUpPackageConfig(pkgs['pack-starter'])
+        && isValidTopUpPackageConfig(pkgs['pack-arena'])
+        && isValidTopUpPackageConfig(pkgs['pack-trader'])
+        && isValidTopUpPackageConfig(pkgs['pack-investor'])
+        && isValidTopUpPackageConfig(pkgs['pack-sultan']);
+    }
+
+    function isValidBetSpinOddsMap(odds) {
+      return odds is map
+        && odds.keys().hasAll(['p25', 'p50', 'p200', 'p300', 'p400', 'p500', 'p1000'])
+        && odds.keys().hasOnly(['p25', 'p50', 'p200', 'p300', 'p400', 'p500', 'p1000'])
+        && odds.p25 is number && odds.p25 >= 0 && odds.p25 <= 100
+        && odds.p50 is number && odds.p50 >= 0 && odds.p50 <= 100
+        && odds.p200 is number && odds.p200 >= 0 && odds.p200 <= 100
+        && odds.p300 is number && odds.p300 >= 0 && odds.p300 <= 100
+        && odds.p400 is number && odds.p400 >= 0 && odds.p400 <= 100
+        && odds.p500 is number && odds.p500 >= 0 && odds.p500 <= 100
+        && odds.p1000 is number && odds.p1000 >= 0 && odds.p1000 <= 100
+        && (odds.p25 + odds.p50 + odds.p200 + odds.p300 + odds.p400 + odds.p500 + odds.p1000) > 0;
+    }
+
+    function isValidAppSettings(data) {
+      return data.keys().hasAll([
+          'rankedCoinRatePct',
+          'rankedKillCoinRatePct',
+          'rankedRpBonusPct',
+          'stockSellFeePct',
+          'withdrawFeePct',
+          'withdrawMinCoins',
+          'withdrawCoinToIdr',
+          'topUpEnabled',
+          'withdrawEnabled',
+          'marketEnabled',
+          'rankedModesEnabled',
+          'luckySpinEnabled',
+          'luckySpinCostCoins',
+          'betSpinOdds',
+          'topUpPackages',
+          'topUpQrisLabel',
+          'topUpQrisImage',
+          'topUpQrisNote',
+          'announcement',
+          'updatedByUid',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'rankedCoinRatePct',
+          'rankedKillCoinRatePct',
+          'rankedRpBonusPct',
+          'stockSellFeePct',
+          'withdrawFeePct',
+          'withdrawMinCoins',
+          'withdrawCoinToIdr',
+          'topUpEnabled',
+          'withdrawEnabled',
+          'marketEnabled',
+          'rankedModesEnabled',
+          'luckySpinEnabled',
+          'luckySpinCostCoins',
+          'betSpinOdds',
+          'topUpPackages',
+          'topUpQrisLabel',
+          'topUpQrisImage',
+          'topUpQrisNote',
+          'announcement',
+          'updatedByUid',
+          'updatedAt'
+        ])
+        && data.rankedCoinRatePct is number
+        && data.rankedCoinRatePct >= 0.1
+        && data.rankedCoinRatePct <= 100
+        && data.rankedKillCoinRatePct is number
+        && data.rankedKillCoinRatePct >= 0.1
+        && data.rankedKillCoinRatePct <= 25
+        && data.rankedRpBonusPct is number
+        && data.rankedRpBonusPct >= 0
+        && data.rankedRpBonusPct <= 200
+        && data.stockSellFeePct is number
+        && data.stockSellFeePct >= 0
+        && data.stockSellFeePct <= 30
+        && data.withdrawFeePct is number
+        && data.withdrawFeePct >= 0
+        && data.withdrawFeePct <= 30
+        && data.withdrawMinCoins is number
+        && data.withdrawMinCoins >= 100
+        && data.withdrawMinCoins <= 50000
+        && data.withdrawCoinToIdr is number
+        && data.withdrawCoinToIdr >= 1
+        && data.withdrawCoinToIdr <= 1000
+        && data.topUpEnabled is bool
+        && data.withdrawEnabled is bool
+        && data.marketEnabled is bool
+        && data.rankedModesEnabled is bool
+        && data.luckySpinEnabled is bool
+        && data.luckySpinCostCoins is number
+        && data.luckySpinCostCoins >= 10
+        && data.luckySpinCostCoins <= 50000
+        && isValidBetSpinOddsMap(data.betSpinOdds)
+        && isValidTopUpPackagesMap(data.topUpPackages)
+        && data.topUpQrisLabel is string
+        && data.topUpQrisLabel.size() <= 60
+        && data.topUpQrisImage is string
+        && data.topUpQrisImage.size() <= 45000
+        && (
+          data.topUpQrisImage == ''
+          || data.topUpQrisImage.matches('^https://.*')
+          || data.topUpQrisImage.matches('^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$')
+        )
+        && data.topUpQrisNote is string
+        && data.topUpQrisNote.size() <= 160
+        && data.announcement is string
+        && data.announcement.size() <= 120
+        && data.updatedByUid is string
+        && data.updatedByUid.size() >= 1
+        && data.updatedByUid.size() <= 128
+        && data.updatedByUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.updatedByUid == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLobbyChatMessage(data) {
+      return data.keys().hasAll([
+          'userId',
+          'playerName',
+          'avatarId',
+          'skinId',
+          'rankTitle',
+          'playerLevel',
+          'text',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'playerName',
+          'avatarId',
+          'skinId',
+          'rankTitle',
+          'playerLevel',
+          'text',
+          'createdAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.playerName is string
+        && data.playerName.size() >= 1
+        && data.playerName.size() <= 16
+        && data.avatarId is string
+        && (
+          data.avatarId == 'worm'
+          || data.avatarId == 'crown'
+          || data.avatarId == 'bolt'
+          || data.avatarId == 'sword'
+          || data.avatarId == 'diamond'
+          || data.avatarId == 'rocket'
+        )
+        && data.skinId is string
+        && data.skinId.size() >= 1
+        && data.skinId.size() <= 40
+        && data.skinId.matches('^[a-z0-9\\-]+$')
+        && data.rankTitle is string
+        && data.rankTitle.size() >= 1
+        && data.rankTitle.size() <= 32
+        && data.playerLevel is number
+        && data.playerLevel >= 1
+        && data.playerLevel <= 500
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLuckySpinWinner(data) {
+      return data.keys().hasAll([
+          'userId',
+          'playerName',
+          'avatarId',
+          'skinId',
+          'rewardType',
+          'rewardTitle',
+          'rewardCoins',
+          'wonSkinId',
+          'isWeeklyGrand',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'playerName',
+          'avatarId',
+          'skinId',
+          'rewardType',
+          'rewardTitle',
+          'rewardCoins',
+          'wonSkinId',
+          'isWeeklyGrand',
+          'createdAt'
+        ])
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.playerName is string
+        && data.playerName.size() >= 1
+        && data.playerName.size() <= 16
+        && data.avatarId is string
+        && (
+          data.avatarId == 'worm'
+          || data.avatarId == 'crown'
+          || data.avatarId == 'bolt'
+          || data.avatarId == 'sword'
+          || data.avatarId == 'diamond'
+          || data.avatarId == 'rocket'
+        )
+        && data.skinId is string
+        && data.skinId.size() >= 1
+        && data.skinId.size() <= 40
+        && data.skinId.matches('^[a-z0-9\\-]+$')
+        && data.rewardType is string
+        && (
+          data.rewardType == 'grand_skin'
+          || data.rewardType == 'exclusive_skin'
+          || data.rewardType == 'grand_coins'
+          || data.rewardType == 'jackpot_coins'
+        )
+        && data.rewardTitle is string
+        && data.rewardTitle.size() >= 1
+        && data.rewardTitle.size() <= 64
+        && data.rewardCoins is number
+        && data.rewardCoins >= 0
+        && data.rewardCoins <= 100000
+        && data.wonSkinId is string
+        && data.wonSkinId.size() <= 40
+        && data.wonSkinId.matches('^[a-z0-9\\-]*$')
+        && data.isWeeklyGrand is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /leaderboard/{entryId} {
+      allow get: if isValidId(entryId)
+        && (
+          (
+            isSignedIn()
+            && resource == null
+            && (
+              entryId == request.auth.uid + '_battle'
+              || entryId == request.auth.uid + '_single'
+              || entryId == request.auth.uid + '_ranked_battle'
+              || entryId == request.auth.uid + '_ranked_single'
+            )
+          )
+          || (
+            resource != null
+            && existing().score is number
+            && existing().score > 0
+            && existing().mode is string
+            && existing().mode.size() >= 6
+            && existing().mode.size() <= 16
+            && (
+              existing().mode == 'battle'
+              || existing().mode == 'single'
+              || existing().mode == 'ranked_battle'
+              || existing().mode == 'ranked_single'
+            )
+          )
+        );
+
+      allow list: if resource.data.score > 0
+        && request.query.limit is int
+        && request.query.limit > 0
+        && request.query.limit <= 60;
+
+      allow create: if isVerifiedUser()
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming())
+        && entryId == request.auth.uid + '_' + incoming().mode
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().mode == existing().mode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().score >= existing().score
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName',
+          'score',
+          'length',
+          'level',
+          'kills',
+          'skinId',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() || (
+        isVerifiedUser()
+        && isValidId(entryId)
+        && existing().userId == request.auth.uid
+      );
+    }
+
+    match /player_ranks/{userId} {
+      allow get: if isValidId(userId)
+        && (
+          (isSignedIn() && resource == null && userId == request.auth.uid)
+          || (resource != null && existing().rp is number && existing().rp >= 0)
+        );
+
+      allow list: if resource.data.rp >= 0
+        && request.query.limit is int
+        && request.query.limit > 0
+        && request.query.limit <= 60;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidPlayerRank(incoming())
+        && incoming().rp <= 50000
+        && 'playerExp' in incoming()
+        && incoming().playerExp <= 100000
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidPlayerRank(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().rp >= existing().rp
+        && incoming().rp <= existing().rp + 50000
+        && 'playerExp' in incoming()
+        && (!('playerExp' in existing()) || (incoming().playerExp >= existing().playerExp && incoming().playerExp <= existing().playerExp + 100000))
+        && incoming().bestScore >= existing().bestScore
+        && incoming().totalKills >= existing().totalKills
+        && incoming().totalGames >= existing().totalGames
+        && incoming().highestLevel >= existing().highestLevel
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName',
+          'rp',
+          'playerExp',
+          'bestScore',
+          'totalKills',
+          'totalGames',
+          'highestLevel',
+          'skinId',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() || (
+        isVerifiedUser()
+        && isValidId(userId)
+        && existing().userId == request.auth.uid
+      );
+    }
+
+    match /worm_market/{ticker} {
+      allow get: if isValidId(ticker)
+        && (
+          resource == null
+          || (existing().currentPrice is number && existing().currentPrice > 0)
+        );
+
+      allow list: if resource.data.currentPrice > 0
+        && request.query.limit is int
+        && request.query.limit > 0
+        && request.query.limit <= 30;
+
+      allow create: if isVerifiedUser()
+        && isValidId(ticker)
+        && isValidWormMarketStock(incoming())
+        && incoming().ticker == ticker
+        && incoming().lastAction == 'init'
+        && incoming().currentPrice == incoming().basePrice
+        && incoming().prevPrice == incoming().basePrice
+        && incoming().dayHigh == incoming().basePrice
+        && incoming().dayLow == incoming().basePrice
+        && incoming().totalShares == 0
+        && incoming().volume == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(ticker)
+        && isValidWormMarketStock(incoming())
+        && existing().ticker == ticker
+        && incoming().ticker == existing().ticker
+        && incoming().skinId == existing().skinId
+        && incoming().basePrice == existing().basePrice
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentPrice',
+              'prevPrice',
+              'dayHigh',
+              'dayLow',
+              'priceHistory',
+              'lastTraderUid',
+              'lastTraderName',
+              'updatedAt'
+            ])
+          )
+          || (
+            (incoming().lastAction == 'buy' || incoming().lastAction == 'sell')
+            && incoming().volume > existing().volume
+            && incoming().currentPrice >= existing().currentPrice * 0.7
+            && incoming().currentPrice <= existing().currentPrice * 1.4
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentPrice',
+              'prevPrice',
+              'dayHigh',
+              'dayLow',
+              'totalShares',
+              'volume',
+              'priceHistory',
+              'lastTraderUid',
+              'lastTraderName',
+              'lastAction',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    match /worm_market_trades/{tradeId} {
+      allow get: if isValidId(tradeId)
+        && (
+          resource == null
+          || (existing().shares is number && existing().shares >= 1)
+        );
+
+      allow list: if resource.data.createdAt > timestamp.date(2020, 1, 1)
+        && request.query.limit is int
+        && request.query.limit > 0
+        && request.query.limit <= 60;
+
+      allow create: if isVerifiedUser()
+        && isValidId(tradeId)
+        && isValidWormMarketTrade(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/worm_market/$(incoming().ticker))
+        && getAfter(/databases/$(database)/documents/worm_market/$(incoming().ticker)).data.lastTraderUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/worm_market/$(incoming().ticker)).data.lastAction == incoming().action
+        && getAfter(/databases/$(database)/documents/worm_market/$(incoming().ticker)).data.currentPrice == incoming().nextPrice
+        && getAfter(/databases/$(database)/documents/worm_market/$(incoming().ticker)).data.updatedAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && userId == request.auth.uid;
+
+      allow list, create, update, delete: if false;
+    }
+
+    match /app_settings/{settingId} {
+      allow get: if isValidId(settingId)
+        && settingId == 'global'
+        && (
+          resource == null
+          || (existing().rankedCoinRatePct is number && existing().rankedCoinRatePct >= 0.1)
+        );
+
+      allow list, delete: if false;
+
+      allow create, update: if isAdmin()
+        && isValidId(settingId)
+        && settingId == 'global'
+        && isValidAppSettings(incoming())
+        && incoming().updatedAt == request.time;
+    }
+
+    match /lobby_chat/{messageId} {
+      allow get: if isValidId(messageId)
+        && (
+          resource == null
+          || (existing().text is string && existing().text.size() >= 1)
+        );
+
+      allow list: if resource.data.createdAt > timestamp.date(2020, 1, 1)
+        && request.query.limit is int
+        && request.query.limit > 0
+        && request.query.limit <= 80;
+
+      allow create: if isVerifiedUser()
+        && isValidId(messageId)
+        && isValidLobbyChatMessage(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isAdmin() || (
+        isVerifiedUser()
+        && isValidId(messageId)
+        && existing().userId == request.auth.uid
+      );
+    }
+
+    match /lucky_spin_winners/{winnerId} {
+      allow get: if isValidId(winnerId)
+        && (
+          resource == null
+          || (existing().rewardTitle is string && existing().rewardTitle.size() >= 1)
+        );
+
+      allow list: if resource.data.createdAt > timestamp.date(2020, 1, 1)
+        && request.query.limit is int
+        && request.query.limit > 0
+        && request.query.limit <= 40;
+
+      allow create: if isVerifiedUser()
+        && isValidId(winnerId)
+        && isValidLuckySpinWinner(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isAdmin() || (
+        isVerifiedUser()
+        && isValidId(winnerId)
+        && existing().userId == request.auth.uid
+      );
+    }
+  }
+}
